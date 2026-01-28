@@ -12,7 +12,8 @@ export default function ShipmentCard({ shipment }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="bg-white rounded-xl shadow p-5 space-y-4">
+    <div className="bg-white rounded-xl shadow p-5 space-y-4 
+                transition transform hover:-translate-y-1 hover:shadow-lg">
 
       {/* Status */}
       <div className="flex justify-between items-center">

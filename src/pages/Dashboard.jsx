@@ -4,6 +4,7 @@ import { fetchShipments } from "../services/shipmentApi";
 import Header from "../components/Header";
 import FilterBar from "../components/FilterBar";
 import ShipmentCard from "../components/ShipmentCard";
+import Loader from "../components/Loader";
 
 export default function Dashboard() {
   const [shipments, setShipments] = useState([]);
@@ -37,11 +38,26 @@ export default function Dashboard() {
     return sort === "asc" ? d1 - d2 : d2 - d1;
   });
 
-  if (loading) return <p className="p-10">Loading...</p>;
-  if (error) return <p className="p-10 text-red-500">{error}</p>;
+  if (loading) return <Loader />;
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
+        <p className="text-red-500 font-semibold">⚠️ {error}</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="text-sm text-orange-500 underline"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  const hasResults = sorted.length > 0;
 
   return (
-    <div className="min-h-screen bg-slate-100 p-6">
+    <div className="min-h-screen bg-slate-100 p-4 sm:p-6">
       <Header />
 
       <FilterBar
@@ -55,11 +71,17 @@ export default function Dashboard() {
         Showing {sorted.length} shipments
       </p>
 
-      <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-        {sorted.map((shipment) => (
-          <ShipmentCard key={shipment.id} shipment={shipment} />
-        ))}
-      </div>
+      {hasResults ? (
+        <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+          {sorted.map((shipment) => (
+            <ShipmentCard key={shipment.id} shipment={shipment} />
+          ))}
+        </div>
+      ) : (
+        <div className="text-center text-slate-500 mt-10">
+          No shipments found for selected filter.
+        </div>
+      )}
     </div>
   );
 }

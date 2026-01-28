@@ -1,14 +1,20 @@
- 
+
 import { useEffect, useState } from "react";
 import { fetchShipments } from "../services/shipmentApi";
+import Header from "../components/Header";
+import FilterBar from "../components/FilterBar";
+import ShipmentCard from "../components/ShipmentCard";
 
 export default function Dashboard() {
   const [shipments, setShipments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const [filter, setFilter] = useState("All");
+  const [sort, setSort] = useState("asc");
+
   useEffect(() => {
-    async function loadShipments() {
+    async function load() {
       try {
         const data = await fetchShipments();
         setShipments(data);
@@ -18,20 +24,42 @@ export default function Dashboard() {
         setLoading(false);
       }
     }
-
-    loadShipments();
+    load();
   }, []);
 
-  if (loading) return <p className="p-8">Loading shipments...</p>;
-  if (error) return <p className="p-8 text-red-500">{error}</p>;
+  const filtered = filter === "All"
+    ? shipments
+    : shipments.filter(s => s.status === filter);
+
+  const sorted = [...filtered].sort((a, b) => {
+    const d1 = new Date(a.estimatedDelivery);
+    const d2 = new Date(b.estimatedDelivery);
+    return sort === "asc" ? d1 - d2 : d2 - d1;
+  });
+
+  if (loading) return <p className="p-10">Loading...</p>;
+  if (error) return <p className="p-10 text-red-500">{error}</p>;
 
   return (
-    <div className="p-8">
-      <h1 className="text-2xl font-bold">Shipment Dashboard</h1>
+    <div className="min-h-screen bg-slate-100 p-6">
+      <Header />
 
-      <pre className="mt-4 bg-gray-100 p-4 rounded">
-        {JSON.stringify(shipments, null, 2)}
-      </pre>
+      <FilterBar
+        filter={filter}
+        setFilter={setFilter}
+        sort={sort}
+        setSort={setSort}
+      />
+
+      <p className="text-sm text-slate-500 mb-4">
+        Showing {sorted.length} shipments
+      </p>
+
+      <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+        {sorted.map((shipment) => (
+          <ShipmentCard key={shipment.id} shipment={shipment} />
+        ))}
+      </div>
     </div>
   );
 }
